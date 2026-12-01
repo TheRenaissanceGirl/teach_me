@@ -1,6 +1,6 @@
 # Teach Me Hub 👾
 
-Interactive study workspace with formatted lecture notes and 3D spaced repetition flashcard decks, generated directly from Obsidian study materials.
+Interactive study workspace with formatted lecture notes and 3D spaced repetition flashcard decks, generated directly from Obsidian study materials using a custom-built workflow and an integrated agent that I also built called Sage.
 
 Hosted live at https://teachme-umber.vercel.app
 
