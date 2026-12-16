@@ -482,6 +482,11 @@
     let roundCards = [];
     let questionInRoundIndex = 0;
 
+    function formatMd(str) {
+      if (!str) return "";
+      return String(str).replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+    }
+
     function initLearnSession() {
       let saved = {};
       try {
@@ -491,10 +496,10 @@
       deckData.forEach((card, idx) => {
         if (saved[idx] === "mastered") {
           card.status = "mastered";
-          card.stage = 2; // Mastered
+          card.stage = 2;
         } else {
           card.status = saved[idx] || "new";
-          card.stage = 1; // Start at Tier 1: Multiple Choice
+          card.stage = 1;
         }
       });
 
@@ -589,7 +594,7 @@
       document.getElementById("stage1Section").style.display = "block";
       document.getElementById("stage3Section").style.display = "none";
 
-      document.getElementById("s1QuestionText").innerText = card.q;
+      document.getElementById("s1QuestionText").innerHTML = formatMd(card.q);
       const feedback = document.getElementById("s1FeedbackBox");
       feedback.style.display = "none";
       feedback.innerHTML = "";
@@ -597,10 +602,10 @@
       const otherAnswers = deckData
         .filter(c => c.a !== card.a)
         .map(c => c.a);
-      
+
       fisherYatesShuffle(otherAnswers);
       const distractors = otherAnswers.slice(0, 3);
-      
+
       const options = [
         { text: card.a, isCorrect: true },
         ...distractors.map(d => ({ text: d, isCorrect: false }))
@@ -614,7 +619,7 @@
       options.forEach((opt, idx) => {
         const btn = document.createElement("button");
         btn.className = "mc-option-btn";
-        btn.innerHTML = `<span class="option-letter">${letters[idx]}</span> <span>${opt.text}</span>`;
+        btn.innerHTML = `<span class="option-letter">${letters[idx]}</span> <span>${formatMd(opt.text)}</span>`;
         btn.onclick = () => handleStage1Selection(btn, opt.isCorrect, card);
         grid.appendChild(btn);
       });
@@ -627,9 +632,11 @@
       const feedback = document.getElementById("s1FeedbackBox");
       feedback.style.display = "block";
 
+      const plainAnswer = card.a.replace(/<[^>]+>/g, "").replace(/\*\*/g, "").slice(0, 30);
+
       if (isCorrect) {
         selectedBtn.classList.add("correct");
-        card.stage = 2; // Advances to Tier 2: Active Recall
+        card.stage = 2;
         feedback.className = "feedback-banner feedback-success";
         feedback.innerHTML = `
           <strong>✅ Correct!</strong> Recognized definition. Card advances to Tier 2: Complete Active Recall in future rounds.<br>
@@ -642,14 +649,14 @@
       } else {
         selectedBtn.classList.add("incorrect");
         allBtns.forEach(b => {
-          if (b.innerText.includes(card.a.replace(/<[^>]+>/g, "").slice(0, 30))) {
+          if (b.innerText.includes(plainAnswer)) {
             b.classList.add("correct");
           }
         });
         card.stage = 1;
         feedback.className = "feedback-banner feedback-warning";
         feedback.innerHTML = `
-          <strong>💡 Definition from source notes:</strong><br>${card.a}<br>
+          <strong>💡 Definition from source notes:</strong><br>${formatMd(card.a)}<br>
           <span style="font-size: 0.85rem; color: var(--text-muted);">Card will reappear as Multiple Choice in subsequent rounds.</span><br>
           <button class="btn" style="margin-top: 12px;" onclick="advanceQuestion()">Next Question →</button>
         `;
@@ -660,7 +667,7 @@
       document.getElementById("stage1Section").style.display = "none";
       document.getElementById("stage3Section").style.display = "block";
 
-      document.getElementById("s3QuestionText").innerText = card.q;
+      document.getElementById("s3QuestionText").innerHTML = formatMd(card.q);
 
       const input = document.getElementById("s3RecallInput");
       input.value = "";
@@ -682,7 +689,7 @@
       input.disabled = true;
       const card = roundCards[questionInRoundIndex];
       document.getElementById("s3UserResponse").innerText = userText;
-      document.getElementById("s3SourceResponse").innerHTML = card.a;
+      document.getElementById("s3SourceResponse").innerHTML = formatMd(card.a);
 
       document.getElementById("s3ActionContainer").style.display = "none";
       document.getElementById("s3SideBySideContainer").style.display = "block";
@@ -693,7 +700,7 @@
       if (isMastered) {
         card.status = "mastered";
       } else {
-        card.stage = 1; // Return to Tier 1
+        card.stage = 1;
         card.status = "learning";
       }
 
@@ -722,7 +729,7 @@
       document.getElementById("roundTransitionCard").style.display = "block";
       document.getElementById("roundTransitionTitle").innerText = `🌿 Round ${currentRoundNumber} Complete!`;
       document.getElementById("roundTransitionSub").innerHTML = `
-        You finished 7 questions in this round.<br>
+        You finished ${roundCards.length} question${roundCards.length === 1 ? "" : "s"} in this round.<br>
         <strong>${unmastered.length}</strong> card${unmastered.length === 1 ? "" : "s"} remaining in this deck.
       `;
     }
